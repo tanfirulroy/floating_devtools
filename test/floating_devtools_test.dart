@@ -416,8 +416,58 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Staging Env'), findsOneWidget);
 
-        // Close modal.
+        // Close modal and verify bubble remains at its dragged position.
         await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Floating DevTools'), findsNothing);
+
+        final centerAfterClose = tester.getCenter(bubbleFinder);
+        expect(centerAfterClose.dx, closeTo(snappedCenter.dx, 0.01));
+        expect(centerAfterClose.dy, closeTo(snappedCenter.dy, 0.01));
+      },
+    );
+
+    testWidgets(
+      'dismisses InspectorModal when tapping outside or swiping down on sheet',
+      (WidgetTester tester) async {
+        final controller = FloatingDevToolsController();
+        addTearDown(controller.dispose);
+
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            builder: (context, child) =>
+                FloatingDevTools(controller: controller, child: child),
+            home: const Scaffold(body: Center(child: Text('App'))),
+          ),
+        );
+
+        // Open modal, then tap outside the bottom sheet (backdrop area at top).
+        await tester.tap(find.byIcon(Icons.bug_report_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Floating DevTools'), findsOneWidget);
+
+        await tester.tapAt(const Offset(200, 40));
+        await tester.pumpAndSettle();
+        expect(find.text('Floating DevTools'), findsNothing);
+
+        // Re-open modal, swipe down slightly (below threshold) -> stays open.
+        await tester.tap(find.byIcon(Icons.bug_report_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Floating DevTools'), findsOneWidget);
+
+        await tester.drag(find.text('Floating DevTools'), const Offset(0, 30));
+        await tester.pumpAndSettle();
+        expect(find.text('Floating DevTools'), findsOneWidget);
+
+        // Swipe down past dismiss threshold -> closes modal.
+        await tester.drag(find.text('Floating DevTools'), const Offset(0, 260));
         await tester.pumpAndSettle();
         expect(find.text('Floating DevTools'), findsNothing);
       },
@@ -933,128 +983,6 @@ void main() {
         expect(adapter.readAll(), isEmpty);
       },
     );
-
-    testWidgets(
-      'StorageTab inspects, masks sensitive keys, toggles bool, edits/adds/deletes keys, switches stores, and clears inside MaterialApp.builder',
-      (WidgetTester tester) async {
-        final controller = FloatingDevToolsController();
-        addTearDown(controller.dispose);
-
-        final prefs = InMemoryStorageAdapter(
-          name: 'Prefs',
-          initialData: <String, Object?>{
-            'has_seen_onboarding': true,
-            'auth_token': 'secret_abc',
-            'retry_count': 3,
-          },
-        );
-        final cache = InMemoryStorageAdapter(
-          name: 'Cache',
-          initialData: <String, Object?>{'cached_user': 'Alice'},
-        );
-        addTearDown(() {
-          prefs.dispose();
-          cache.dispose();
-        });
-
-        await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, child) {
-              return FloatingDevTools(
-                controller: controller,
-                storageAdapters: <DevStorageAdapter>[prefs, cache],
-                child: child,
-              );
-            },
-            home: const Scaffold(body: SizedBox.shrink()),
-          ),
-        );
-
-        // Open inspector and navigate to Storage tab.
-        await tester.tap(find.byIcon(Icons.bug_report_rounded));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Storage'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('has_seen_onboarding'), findsOneWidget);
-        expect(find.text('auth_token'), findsOneWidget);
-        expect(find.text('***'), findsOneWidget);
-        expect(find.text('secret_abc'), findsNothing);
-
-        // Reveal sensitive key value.
-        await tester.tap(find.byTooltip('Reveal value'));
-        await tester.pumpAndSettle();
-        expect(find.text('secret_abc'), findsOneWidget);
-
-        // Quick-toggle bool entry (has_seen_onboarding: true -> false).
-        await tester.tap(find.byType(Switch));
-        await tester.pump();
-        expect(prefs.entries['has_seen_onboarding'], isFalse);
-        await tester.pump(const Duration(seconds: 3));
-
-        // Edit integer entry via inline editor.
-        await tester.tap(find.text('retry_count'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).last, '7');
-        await tester.tap(find.text('Save'));
-        await tester.pump();
-        expect(prefs.entries['retry_count'], 7);
-        await tester.pump(const Duration(seconds: 3));
-
-        // Add new String entry.
-        await tester.tap(find.byTooltip('Add key'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).first, 'theme_pref');
-        await tester.enterText(find.byType(TextField).last, 'dark');
-        await tester.tap(find.text('Save'));
-        await tester.pump();
-        expect(prefs.entries['theme_pref'], 'dark');
-        await tester.pump(const Duration(seconds: 3));
-
-        // Switch store to Cache and verify its contents.
-        await tester.tap(find.text('Cache'));
-        await tester.pumpAndSettle();
-        expect(find.text('cached_user'), findsOneWidget);
-        expect(find.text('Alice'), findsOneWidget);
-
-        // Clear Cache store using inline confirmation (no Navigator dialog).
-        await tester.tap(find.byTooltip('Clear store'));
-        await tester.pumpAndSettle();
-        expect(find.text('Clear all keys in this store?'), findsOneWidget);
-        await tester.tap(find.text('Confirm'));
-        await tester.pump();
-        expect(cache.entries, isEmpty);
-        expect(find.text('No storage keys found.'), findsOneWidget);
-        await tester.pump(const Duration(seconds: 3));
-      },
-    );
-  });
-
-  group('Storage Explorer', () {
-    test('InMemoryStorageAdapter supports readAll, write, delete, and clear', () {
-      final adapter = InMemoryStorageAdapter(
-        name: 'Prefs',
-        initialData: <String, Object?>{'onboarding_done': true, 'count': 1},
-      );
-      addTearDown(adapter.dispose);
-
-      expect(adapter.name, 'Prefs');
-      expect(adapter.readAll(), <String, Object?>{
-        'onboarding_done': true,
-        'count': 1,
-      });
-
-      adapter.write('onboarding_done', false);
-      adapter.write('locale', 'id');
-      expect(adapter.readAll()['onboarding_done'], isFalse);
-      expect(adapter.readAll()['locale'], 'id');
-
-      adapter.delete('count');
-      expect(adapter.readAll().containsKey('count'), isFalse);
-
-      adapter.clear();
-      expect(adapter.readAll(), isEmpty);
-    });
 
     testWidgets(
       'StorageTab inspects, masks sensitive keys, toggles bool, edits/adds/deletes keys, switches stores, and clears inside MaterialApp.builder',

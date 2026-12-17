@@ -59,6 +59,7 @@ class _InspectorModalState extends State<InspectorModal> {
   }
 
   final ValueNotifier<bool> _contentReady = ValueNotifier<bool>(false);
+  final ValueNotifier<double> _dragOffsetY = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -76,7 +77,27 @@ class _InspectorModalState extends State<InspectorModal> {
   @override
   void dispose() {
     _contentReady.dispose();
+    _dragOffsetY.dispose();
     super.dispose();
+  }
+
+  void _onSheetDragUpdate(DragUpdateDetails details) {
+    final next = _dragOffsetY.value + details.delta.dy;
+    _dragOffsetY.value = next < 0 ? 0 : next;
+  }
+
+  void _onSheetDragEnd(DragEndDetails details, double sheetHeight) {
+    final velocity = details.primaryVelocity ?? 0;
+    final dismissThreshold = (sheetHeight * 0.22).clamp(90.0, 200.0);
+    if (_dragOffsetY.value >= dismissThreshold || velocity > 500) {
+      widget.onClose();
+      return;
+    }
+    _dragOffsetY.value = 0;
+  }
+
+  void _onSheetDragCancel() {
+    _dragOffsetY.value = 0;
   }
 
   @override
@@ -86,8 +107,10 @@ class _InspectorModalState extends State<InspectorModal> {
     final safePadding = MediaQuery.paddingOf(context);
     final appTheme = Theme.of(context);
 
+    final sheetHeight = screenHeight * 0.84;
+
     final sheetContent = Container(
-      height: screenHeight * 0.84,
+      height: sheetHeight,
       width: double.infinity,
       decoration: const BoxDecoration(
         color: Color(0xFF14171D),
@@ -100,8 +123,17 @@ class _InspectorModalState extends State<InspectorModal> {
           data: _inspectorTheme,
           child: Column(
             children: <Widget>[
-              _buildHeader(),
-              _buildTabBar(),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragUpdate: _onSheetDragUpdate,
+                onVerticalDragEnd: (details) =>
+                    _onSheetDragEnd(details, sheetHeight),
+                onVerticalDragCancel: _onSheetDragCancel,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[_buildHeader(), _buildTabBar()],
+                ),
+              ),
               const Divider(height: 1, color: Color(0xFF282E3A)),
               Expanded(
                 child: ValueListenableBuilder<bool>(
@@ -146,15 +178,34 @@ class _InspectorModalState extends State<InspectorModal> {
           color: Colors.black.withValues(alpha: 0.54 * t),
           child: Material(
             type: MaterialType.transparency,
-            child: SafeArea(
-              bottom: false,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: FractionalTranslation(
-                  translation: Offset(0, (1 - t) * 0.16),
-                  child: cachedSheet,
+            child: Stack(
+              children: <Widget>[
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onClose,
+                  ),
                 ),
-              ),
+                SafeArea(
+                  bottom: false,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionalTranslation(
+                      translation: Offset(0, (1 - t) * 0.16),
+                      child: ValueListenableBuilder<double>(
+                        valueListenable: _dragOffsetY,
+                        child: cachedSheet,
+                        builder: (context, dragY, sheetChild) {
+                          return Transform.translate(
+                            offset: Offset(0, dragY),
+                            child: sheetChild,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );

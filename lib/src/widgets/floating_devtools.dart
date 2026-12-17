@@ -88,6 +88,19 @@ class _FloatingDevToolsState extends State<FloatingDevTools> {
         return Stack(
           children: <Widget>[
             cachedChild!,
+            Positioned.fill(
+              child: Offstage(
+                offstage: isModalOpen,
+                child: TickerMode(
+                  enabled: !isModalOpen,
+                  child: DraggableBubble(
+                    unreadErrorCountListenable:
+                        widget.controller.unreadErrorCountListenable,
+                    onTap: _openModal,
+                  ),
+                ),
+              ),
+            ),
             if (isModalOpen)
               Positioned.fill(
                 child: Overlay(
@@ -102,14 +115,6 @@ class _FloatingDevToolsState extends State<FloatingDevTools> {
                       ),
                     ),
                   ],
-                ),
-              )
-            else
-              Positioned.fill(
-                child: DraggableBubble(
-                  unreadErrorCountListenable:
-                      widget.controller.unreadErrorCountListenable,
-                  onTap: _openModal,
                 ),
               ),
           ],
