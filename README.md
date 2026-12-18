@@ -6,11 +6,11 @@ An in-app floating developer inspector for Flutter with **zero external dependen
 
 | Floating Bubble | Network Inspector | JSON Detail & cURL |
 | :---: | :---: | :---: |
-| ![Floating Bubble](doc/screenshots/01_floating_bubble.png) | ![Network Inspector](doc/screenshots/02_network_inspector.png) | ![JSON Detail](doc/screenshots/03_network_json_detail.png) |
+| ![Floating Bubble](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/01_floating_bubble.png) | ![Network Inspector](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/02_network_inspector.png) | ![JSON Detail](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/03_network_json_detail.png) |
 
 | Console & Errors | Storage Explorer | Tools & Device Info |
 | :---: | :---: | :---: |
-| ![Console Inspector](doc/screenshots/04_console_inspector.png) | ![Storage Explorer](doc/screenshots/05_storage_explorer.png) | ![Tools Tab](doc/screenshots/06_tools_tab.png) |
+| ![Console Inspector](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/04_console_inspector.png) | ![Storage Explorer](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/05_storage_explorer.png) | ![Tools Tab](https://raw.githubusercontent.com/tanfirulroy/floating_devtools/main/doc/screenshots/06_tools_tab.png) |
 
 ## Features
 
@@ -39,7 +39,7 @@ Add `floating_devtools` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  floating_devtools: ^0.0.2
+  floating_devtools: ^0.0.3
 ```
 
 Then run:

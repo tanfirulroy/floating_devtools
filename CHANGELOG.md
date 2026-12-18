@@ -1,3 +1,7 @@
+## 0.0.3
+
+* Fixed `README.md` screenshot image URLs to use absolute `raw.githubusercontent.com` links so images render properly on pub.dev.
+
 ## 0.0.2
 
 * Added package screenshots to `pubspec.yaml` and `README.md` showcasing the floating bubble, Network Inspector, JSON detail view, Console Inspector, Storage Explorer, and Tools tab.
