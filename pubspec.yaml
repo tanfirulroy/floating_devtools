@@ -1,8 +1,22 @@
 name: floating_devtools
 description: "A lightweight, zero-dependency in-app floating DevTools overlay for Flutter with network, console, storage explorer, and custom dev actions."
-version: 0.0.1
+version: 0.0.2
 repository: https://github.com/tanfirulroy/floating_devtools
 issue_tracker: https://github.com/tanfirulroy/floating_devtools/issues
+
+screenshots:
+  - description: 'Draggable floating DevTools bubble with unread error badge'
+    path: doc/screenshots/01_floating_bubble.png
+  - description: 'Network Inspector tab with status filters and request timing'
+    path: doc/screenshots/02_network_inspector.png
+  - description: 'Network Detail view with expandable JSON tree and Copy as cURL'
+    path: doc/screenshots/03_network_json_detail.png
+  - description: 'Console & Error Inspector with level filters and stack traces'
+    path: doc/screenshots/04_console_inspector.png
+  - description: 'Storage Explorer with automatic sensitive key masking'
+    path: doc/screenshots/05_storage_explorer.png
+  - description: 'Tools tab showing live Device & Screen Info and Quick Actions'
+    path: doc/screenshots/06_tools_tab.png
 
 environment:
   sdk: ^3.8.0

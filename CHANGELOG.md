@@ -1,3 +1,7 @@
+## 0.0.2
+
+* Added package screenshots to `pubspec.yaml` and `README.md` showcasing the floating bubble, Network Inspector, JSON detail view, Console Inspector, Storage Explorer, and Tools tab.
+
 ## 0.0.1
 
 * Initial release of `floating_devtools`:

@@ -2,6 +2,16 @@
 
 An in-app floating developer inspector for Flutter with **zero external dependencies**. Inspect HTTP traffic, console logs, uncaught `FlutterError` exceptions, device metrics, and custom developer tools directly inside your app.
 
+## Screenshots
+
+| Floating Bubble | Network Inspector | JSON Detail & cURL |
+| :---: | :---: | :---: |
+| ![Floating Bubble](doc/screenshots/01_floating_bubble.png) | ![Network Inspector](doc/screenshots/02_network_inspector.png) | ![JSON Detail](doc/screenshots/03_network_json_detail.png) |
+
+| Console & Errors | Storage Explorer | Tools & Device Info |
+| :---: | :---: | :---: |
+| ![Console Inspector](doc/screenshots/04_console_inspector.png) | ![Storage Explorer](doc/screenshots/05_storage_explorer.png) | ![Tools Tab](doc/screenshots/06_tools_tab.png) |
+
 ## Features
 
 - **Zero External Dependencies**: Built purely with the Flutter SDK (`flutter/material.dart`, `flutter/foundation.dart`, `dart:convert`, `dart:collection`, and conditional `dart:io`).
@@ -29,7 +39,7 @@ Add `floating_devtools` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  floating_devtools: ^0.0.1
+  floating_devtools: ^0.0.2
 ```
 
 Then run:
