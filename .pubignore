@@ -1,0 +1,23 @@
+# Build & pub artifacts (replaces .gitignore when .pubignore is present)
+.dart_tool/
+.packages
+build/
+pubspec.lock
+doc/api/
+.env*
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# Example build & local artifacts
+example/.dart_tool/
+example/build/
+example/pubspec.lock
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
+
+# IDE & metadata files
+.idea/
+*.iml
+.metadata
+example/.metadata
